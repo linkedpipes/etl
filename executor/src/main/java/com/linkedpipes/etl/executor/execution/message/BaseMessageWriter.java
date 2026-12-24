@@ -20,7 +20,7 @@ class BaseMessageWriter {
 
     private static final int DATE_STRING_LEN = 25;
 
-    private final DateFormat dateFormat = new SimpleDateFormat("YYYY-MM-dd");
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
     private final DateFormat timeFormat = new SimpleDateFormat("HH:mm:ss.SSS");
 
