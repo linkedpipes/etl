@@ -6,7 +6,7 @@ import java.util.Date;
 
 public class RdfFormatter {
 
-    private final DateFormat dateFormat = new SimpleDateFormat("YYYY-MM-dd");
+    private final DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
     private final DateFormat timeFormat = new SimpleDateFormat("HH:mm:ss.SSS");
 
