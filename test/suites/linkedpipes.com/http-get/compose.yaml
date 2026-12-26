@@ -1,0 +1,6 @@
+services:
+  http:
+    build: ../../../services/nginx/v1.31.11
+    ports: ["127.0.0.1::80"]
+    volumes:
+      - ./files:/usr/share/nginx/html:ro

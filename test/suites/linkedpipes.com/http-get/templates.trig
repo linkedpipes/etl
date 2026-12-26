@@ -1,0 +1,31 @@
+@prefix lp: <http://linkedpipes.com/ontology/> .
+@prefix etl: <http://etl.linkedpipes.com/ontology/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix http-get: <http://plugins.linkedpipes.com/ontology/e-httpGetFile#> .
+@prefix control: <http://plugins.linkedpipes.com/resource/configuration/> .
+
+<http://localhost:8080/resources/components/people-download> {
+
+    <http://localhost:8080/resources/components/people-download> a lp:Template ;
+        etl:version 5 ;
+        skos:prefLabel "Download people" ;
+        lp:template <http://etl.linkedpipes.com/resources/components/e-httpGetFile/0.0.0> ;
+        lp:pluginTemplate <http://etl.linkedpipes.com/resources/components/e-httpGetFile/0.0.0> ;
+        lp:configurationGraph <http://localhost:8080/resources/components/people-download/configuration> .
+
+}
+
+<http://localhost:8080/resources/components/people-download/configuration> {
+
+    # Values are forced, so the pipeline can't change them.
+    <http://localhost:8080/resources/components/people-download/configuration/0> a http-get:Configuration ;
+        http-get:fileUri "http://http/people.csv" ;
+        http-get:fileUriControl control:Force ;
+        http-get:fileName "from-template.csv" ;
+        http-get:fileNameControl control:Force ;
+        http-get:hardRedirect false ;
+        http-get:hardRedirectControl control:None ;
+        http-get:userAgent "" ;
+        http-get:userAgentControl control:None .
+
+}

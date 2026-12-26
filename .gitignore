@@ -5,7 +5,7 @@
 *.png binary
 *.jpg binary
 
-# Netbeans files.
+# NetBeans files.
 nbactions.xml
 nb-configuration.xml
 
@@ -16,19 +16,18 @@ nb-configuration.xml
 target/
 bin/
 
-# Nodejs module directory.
+# NodeJS module directory.
 node_modules/
 frontend/dist
 
-# Package files.
+# Java package files.
 *.war
 *.jar
 
 # All files/directiries starting with dot.
 .*
-!.travis.yml
 
-# Configuraiton file.
+# Local configuration file.
 configuration.properties
 
 # Deploy directory.
@@ -47,4 +46,6 @@ dist/
 dependency-reduced-pom.xml
 
 # Python
+.venv
 __pycache__/
+*.egg-info/

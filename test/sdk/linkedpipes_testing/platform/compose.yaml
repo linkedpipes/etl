@@ -1,0 +1,76 @@
+# LP-ETL instance used by the tests.
+# Names of the images are given by the --lp-image-template option, the build
+# sections are used only with --build.
+x-java-check: &java-check
+  interval: 1s
+  timeout: 5s
+  retries: 120
+
+services:
+  storage:
+    image: ${LP_TEST_IMAGE_STORAGE}
+    build:
+      context: ../../../..
+      dockerfile: storage/Dockerfile
+      args:
+        LP_ETL_BUILD: -DskipTests
+    environment:
+      LP_ETL_DOMAIN: http://localhost:8080
+    healthcheck:
+      <<: *java-check
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8083"]
+    volumes:
+      - storage:/data/lp-etl/storage
+
+  executor:
+    image: ${LP_TEST_IMAGE_EXECUTOR}
+    build:
+      context: ../../../..
+      dockerfile: executor/Dockerfile
+      args:
+        LP_ETL_BUILD: -DskipTests
+    environment:
+      LP_ETL_DOMAIN: http://localhost:8080
+      # Service containers are recreated for every test file under the same
+      # host names. Java caches addresses, so without this the executor would
+      # try to connect to containers that no longer exist.
+      JAVA_TOOL_OPTIONS: >-
+        -Dsun.net.inetaddr.ttl=0
+        -Dsun.net.inetaddr.negative.ttl=0
+    healthcheck:
+      <<: *java-check
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8085"]
+    volumes:
+      - execution:/data/lp-etl/executor
+
+  executor-monitor:
+    image: ${LP_TEST_IMAGE_EXECUTOR_MONITOR}
+    build:
+      context: ../../../..
+      dockerfile: executor-monitor/Dockerfile
+      args:
+        LP_ETL_BUILD: -DskipTests
+    environment:
+      LP_ETL_DOMAIN: http://localhost:8080
+    healthcheck:
+      <<: *java-check
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8081"]
+    volumes:
+      - execution:/data/lp-etl/executor
+
+  frontend:
+    image: ${LP_TEST_IMAGE_FRONTEND}
+    build:
+      context: ../../../..
+      dockerfile: frontend/Dockerfile
+    environment:
+      LP_ETL_DOMAIN: http://localhost:8080
+    ports:
+      - "127.0.0.1::8080"
+    healthcheck:
+      <<: *java-check
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8080"]
+
+volumes:
+  storage:
+  execution:

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linkedpipes-sdk"
+version = "0.1.0"
+description = "Python client for LinkedPipes ETL and tools for end-to-end testing."
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.32",
+]
+
+[project.optional-dependencies]
+testing = [
+    "pytest>=8.4",
+    "PyYAML>=6.0",
+    "rdflib>=7.1",
+]
+
+# Makes the plugin available to every test suite, even outside this repository.
+[project.entry-points.pytest11]
+linkedpipes_testing = "linkedpipes_testing.plugin"
+
+[tool.setuptools]
+packages = ["linkedpipes", "runtime", "linkedpipes_testing"]
+
+[tool.setuptools.package-data]
+linkedpipes_testing = ["platform/compose.yaml"]

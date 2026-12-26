@@ -1,0 +1,15 @@
+[project]
+name = "linkedpipes-tests"
+version = "0.1.0"
+description = "End-to-end tests of LinkedPipes ETL."
+requires-python = ">=3.10"
+dependencies = [
+    "linkedpipes-sdk[testing]",
+]
+
+[tool.uv]
+# There is nothing to install from this directory, only the dependencies.
+package = false
+
+[tool.uv.sources]
+linkedpipes-sdk = { path = "./sdk", editable = true }
