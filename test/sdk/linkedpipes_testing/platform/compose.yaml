@@ -11,7 +11,7 @@ services:
     image: ${LP_TEST_IMAGE_STORAGE}
     build:
       context: ../../../..
-      dockerfile: storage/Dockerfile
+      target: storage
       args:
         LP_ETL_BUILD: -DskipTests
     environment:
@@ -26,7 +26,7 @@ services:
     image: ${LP_TEST_IMAGE_EXECUTOR}
     build:
       context: ../../../..
-      dockerfile: executor/Dockerfile
+      target: executor
       args:
         LP_ETL_BUILD: -DskipTests
     environment:
@@ -47,7 +47,7 @@ services:
     image: ${LP_TEST_IMAGE_EXECUTOR_MONITOR}
     build:
       context: ../../../..
-      dockerfile: executor-monitor/Dockerfile
+      target: executor-monitor
       args:
         LP_ETL_BUILD: -DskipTests
     environment:

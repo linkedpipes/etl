@@ -15,6 +15,7 @@
                 <module>test-support</module>
                 <module>pom-backend</module>
                 <module>vocabulary</module>
+                <module>plugin-libraries</module>
                 <module>plugin-api</module>
                 <module>libraries</module>
                 <module>executor</module>

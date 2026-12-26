@@ -1,0 +1,132 @@
+name: docker-images
+on:
+  push:
+    branches:
+      - 'main'
+      - 'develop'
+    tags:
+      - '*'
+  workflow_dispatch:
+jobs:
+  publish-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+      # Build all images before publishing any of them, so a failed build does
+      # not leave the registry with images from different commits.
+      # The steps share the builder, so components are built only once.
+      # Each image needs its own cache scope, otherwise they overwrite each other.
+      - name: Build frontend
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          file: ./frontend/Dockerfile
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+      - name: Build storage
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          target: storage
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=storage
+          cache-to: type=gha,mode=max,scope=storage
+      - name: Build executor
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          target: executor
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=executor
+          cache-to: type=gha,mode=max,scope=executor
+      - name: Build executor-monitor
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          target: executor-monitor
+          outputs: type=cacheonly
+          cache-from: type=gha,scope=executor-monitor
+          cache-to: type=gha,mode=max,scope=executor-monitor
+      # Publish the images, all layers are already available in the builder.
+      - name: Login to registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Collect metadata for frontend
+        id: meta-frontend
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/etl-frontend
+          tags: |
+            # On main branch push use date with sha.
+            type=raw,value={{date 'YYYY-MM-DD'}}-{{sha}},enable=${{ github.ref_name == 'main' }}
+            # On develop branch push with latest tag.
+            type=raw,value=latest,enable=${{ github.ref_name == 'develop' }}
+      - name: Push frontend
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          file: ./frontend/Dockerfile
+          push: true
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
+      - name: Collect metadata for storage
+        id: meta-storage
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/etl-storage
+          tags: |
+            # On main branch push use date with sha.
+            type=raw,value={{date 'YYYY-MM-DD'}}-{{sha}},enable=${{ github.ref_name == 'main' }}
+            # On develop branch push with latest tag.
+            type=raw,value=latest,enable=${{ github.ref_name == 'develop' }}
+      - name: Push storage
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          target: storage
+          push: true
+          tags: ${{ steps.meta-storage.outputs.tags }}
+          labels: ${{ steps.meta-storage.outputs.labels }}
+      - name: Collect metadata for executor
+        id: meta-executor
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/etl-executor
+          tags: |
+            # On main branch push use date with sha.
+            type=raw,value={{date 'YYYY-MM-DD'}}-{{sha}},enable=${{ github.ref_name == 'main' }}
+            # On develop branch push with latest tag.
+            type=raw,value=latest,enable=${{ github.ref_name == 'develop' }}
+      - name: Push executor
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          target: executor
+          push: true
+          tags: ${{ steps.meta-executor.outputs.tags }}
+          labels: ${{ steps.meta-executor.outputs.labels }}
+      - name: Collect metadata for executor-monitor
+        id: meta-executor-monitor
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/etl-executor-monitor
+          tags: |
+            # On main branch push use date with sha.
+            type=raw,value={{date 'YYYY-MM-DD'}}-{{sha}},enable=${{ github.ref_name == 'main' }}
+            # On develop branch push with latest tag.
+            type=raw,value=latest,enable=${{ github.ref_name == 'develop' }}
+      - name: Push executor-monitor
+        uses: docker/build-push-action@v7
+        with:
+          context: ./
+          target: executor-monitor
+          push: true
+          tags: ${{ steps.meta-executor-monitor.outputs.tags }}
+          labels: ${{ steps.meta-executor-monitor.outputs.labels }}
