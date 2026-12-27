@@ -26,9 +26,16 @@
             <label>Password</label>
             <input type="password" ng-model="dialog.password.value"
                    ng-disabled="dialog.password.disabled || dialog.password.inherit"
-                   required>
+                   ng-required="!dialog.privateKey.value">
         </md-input-container>
     </div>
+    <md-input-container class="md-block" ng-hide="dialog.privateKey.hide">
+        <label>Private SSH key without a passphrase, used instead of the password</label>
+        <textarea ng-model="dialog.privateKey.value"
+                  ng-disabled="dialog.privateKey.disabled || dialog.privateKey.inherit"
+                  placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"
+                  rows="3" max-rows="10" spellcheck="false" autocomplete="off"></textarea>
+    </md-input-container>
     <md-input-container class="md-block" ng-hide="dialog.directory.hide" flex>
         <label>Target directory</label>
         <input ng-model="dialog.directory.value"

@@ -10,6 +10,8 @@ public final class LoaderScpVocabulary {
 
     public static final String HAS_PASSWORD = PREFIX + "password";
 
+    public static final String HAS_PRIVATE_KEY = PREFIX + "privateKey";
+
     public static final String HAS_HOST = PREFIX + "host";
 
     public static final String HAS_PORT = PREFIX + "port";

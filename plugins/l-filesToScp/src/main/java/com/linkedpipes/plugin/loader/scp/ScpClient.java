@@ -3,19 +3,20 @@ package com.linkedpipes.plugin.loader.scp;
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelExec;
 import com.jcraft.jsch.JSch;
+import com.jcraft.jsch.JSchException;
+import com.jcraft.jsch.KeyPair;
 import com.jcraft.jsch.Session;
 import com.linkedpipes.etl.executor.api.v1.LpException;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Used library: http://www.jcraft.com/jsch/examples/ SCP protocol:
- * https://blogs.oracle.com/janp/entry/how_the_scp_protocol_works
- *
  * This class is not thread save.
+ * It is build around https://github.com/mwiede/jsch library. *
  */
 class ScpClient implements AutoCloseable {
 
@@ -49,10 +50,39 @@ class ScpClient implements AutoCloseable {
         this.timeOut = timeOut;
     }
 
-    public void connect(String hostname, int port, String username, String password) throws Exception {
-        LOG.debug("connect ...");
+    public void connectWithPassword(String hostname, int port, String username, String password) throws Exception {
         this.session = jsch.getSession(username, hostname, port);
         this.session.setPassword(password);
+        connect();
+    }
+
+    /**
+     * @param privateKey Content of a file with the private key.
+     */
+    public void connectWithPrivateKey(String hostname, int port, String username, String privateKey) throws Exception {
+        addPrivateKey(privateKey);
+        this.session = jsch.getSession(username, hostname, port);
+        this.session.setConfig("PreferredAuthentications", "publickey");
+        connect();
+    }
+
+    private void addPrivateKey(String privateKey) throws LpException {
+        byte[] content = privateKey.getBytes(StandardCharsets.UTF_8);
+        try {
+            KeyPair keyPair = KeyPair.load(jsch, content, null);
+            boolean encrypted = keyPair.isEncrypted();
+            keyPair.dispose();
+            if (encrypted) {
+                throw new LpException("Private key is protected by a passphrase, which is not supported.");
+            }
+            jsch.addIdentity("private-key", content, null, null);
+        } catch (JSchException ex) {
+            throw new LpException("Can't read the private key.", ex);
+        }
+    }
+
+    private void connect() throws Exception {
+        LOG.debug("connect ...");
         this.session.setTimeout(this.timeOut);
         configureSession();
         this.session.connect();

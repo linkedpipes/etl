@@ -36,6 +36,10 @@ define([], function () {
             "$type": "str",
             "$label": "Password"
         },
+        "privateKey": {
+            "$type": "str",
+            "$label": "Private key"
+        },
         "connectionTimeOut": {
             "$type": "int",
             "$label": "Connection time out"

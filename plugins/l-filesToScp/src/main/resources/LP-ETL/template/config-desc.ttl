@@ -5,6 +5,7 @@
     config:type <http://plugins.linkedpipes.com/ontology/l-filesToScp#Configuration> ;
     config:member <http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/userName> ,
         <http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/password> ,
+        <http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/privateKey> ,
         <http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/host> ,
         <http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/port> ,
         <http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/directory> ,
@@ -22,6 +23,12 @@
     a config:ConfigurationMember ;
     config:property <http://plugins.linkedpipes.com/ontology/l-filesToScp#password> ;
     config:control <http://plugins.linkedpipes.com/ontology/l-filesToScp#passwordControl> ;
+    config:private true .
+
+<http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/privateKey>
+    a config:ConfigurationMember ;
+    config:property <http://plugins.linkedpipes.com/ontology/l-filesToScp#privateKey> ;
+    config:control <http://plugins.linkedpipes.com/ontology/l-filesToScp#privateKeyControl> ;
     config:private true .
 
 <http://linkedpipes.com/resources/components/l-filesToScp/0.0.0/configuration/desc/host>

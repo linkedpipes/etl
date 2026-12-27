@@ -11,6 +11,12 @@ public class LoaderScpConfiguration {
     @RdfToPojo.Property(iri = LoaderScpVocabulary.HAS_PASSWORD)
     private String password;
 
+    /**
+     * Content of a file with a private SSH key, used instead of the password.
+     */
+    @RdfToPojo.Property(iri = LoaderScpVocabulary.HAS_PRIVATE_KEY)
+    private String privateKey;
+
     @RdfToPojo.Property(iri = LoaderScpVocabulary.HAS_HOST)
     private String host;
 
@@ -45,6 +51,14 @@ public class LoaderScpConfiguration {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getPrivateKey() {
+        return privateKey;
+    }
+
+    public void setPrivateKey(String privateKey) {
+        this.privateKey = privateKey;
     }
 
     public String getHost() {

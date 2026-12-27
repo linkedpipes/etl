@@ -22,11 +22,7 @@ public final class LoaderScp implements Component, SequentialExecution {
     public void execute() throws LpException {
         checkConfiguration();
         try (ScpClient scpClient = createClient()) {
-            scpClient.connect(
-                    configuration.getHost(),
-                    configuration.getPort(),
-                    configuration.getUserName(),
-                    configuration.getPassword());
+            connect(scpClient);
             String targetDirectory = configuration.getTargetDirectory();
             if (configuration.isCreateDirectory()) {
                 scpClient.createDirectory(targetDirectory);
@@ -44,12 +40,26 @@ public final class LoaderScp implements Component, SequentialExecution {
         return new ScpClient(configuration.getConnectionTimeOut());
     }
 
+    private void connect(ScpClient scpClient) throws Exception {
+        String host = configuration.getHost();
+        int port = configuration.getPort();
+        String userName = configuration.getUserName();
+        if (isNullOrEmpty(configuration.getPrivateKey())) {
+            scpClient.connectWithPassword(host, port, userName, configuration.getPassword());
+        } else {
+            scpClient.connectWithPrivateKey(host, port, userName, configuration.getPrivateKey());
+        }
+    }
+
     private void checkConfiguration() throws LpException {
         if (isNullOrEmpty(configuration.getUserName())) {
             throw new LpException("Missing property: {}", LoaderScpVocabulary.HAS_USERNAME);
         }
-        if (isNullOrEmpty(configuration.getPassword())) {
-            throw new LpException("Missing property: {}", LoaderScpVocabulary.HAS_PASSWORD);
+        if (isNullOrEmpty(configuration.getPassword()) && isNullOrEmpty(configuration.getPrivateKey())) {
+            throw new LpException(
+                    "Missing property: {} or {}",
+                    LoaderScpVocabulary.HAS_PASSWORD,
+                    LoaderScpVocabulary.HAS_PRIVATE_KEY);
         }
         if (isNullOrEmpty(configuration.getHost())) {
             throw new LpException("Missing property: {}", LoaderScpVocabulary.HAS_HOST);
@@ -65,4 +75,5 @@ public final class LoaderScp implements Component, SequentialExecution {
     private boolean isNullOrEmpty(String string) {
         return string == null || string.isEmpty();
     }
+
 }
