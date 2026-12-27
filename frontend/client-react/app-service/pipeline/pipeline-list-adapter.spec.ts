@@ -14,7 +14,7 @@ test("Parse pipeline list.", () => {
   }];
   const jsonld = jsonToJsonLdEntities(json);
   const actual = jsonLdToPipelineList(jsonld as any);
-  const expected = {"data":[{
+  const expected = {"items":[{
     "iri": "http://etl.linkedpipes.com/resources/pipelines/1655048211160",
     "label": "my-pipeline external",
     "tags": [],
