@@ -24,7 +24,7 @@ services:
     image: linkedpipes/etl-frontend:latest
     build:
       context: .
-      dockerfile: frontend/Dockerfile
+      target: frontend
     volumes:
       - configuration:/data/lp-etl/configuration
       - data-logs:/data/lp-etl/logs

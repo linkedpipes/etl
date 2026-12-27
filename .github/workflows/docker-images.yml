@@ -23,7 +23,8 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./
-          file: ./frontend/Dockerfile
+          target: frontend
+          build-args: LP_ETL_COMMIT=${{ github.sha }}
           outputs: type=cacheonly
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
@@ -72,7 +73,8 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: ./
-          file: ./frontend/Dockerfile
+          target: frontend
+          build-args: LP_ETL_COMMIT=${{ github.sha }}
           push: true
           tags: ${{ steps.meta-frontend.outputs.tags }}
           labels: ${{ steps.meta-frontend.outputs.labels }}

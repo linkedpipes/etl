@@ -3,6 +3,7 @@
 const express = require("express");
 
 const configuration = require("../configuration");
+const version = require("../version");
 
 const {httpGetForProxy, httpPostForProxy, httpDeleteForProxy,
   httpPutForProxy} = require("./handlers/http-request");
@@ -182,6 +183,11 @@ router.get("/status", (req, res) => {
   res.status(200).json({
     "instance": {
       "label": configuration.instanceLabel
+    },
+    "services": {
+      "frontend": {
+        "commit": version.commit
+      }
     }
   });
 });

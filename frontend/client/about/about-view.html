@@ -42,8 +42,10 @@
     <div>
       <h4>Version</h4>
       <div>Commit: <a
+        ng-if="hasCommitLink"
         ng-href="https://github.com/linkedpipes/etl/commit/{{commit}}"
         target="_blank">{{commit}}</a>
+        <span ng-if="!hasCommitLink">{{commit}}</span>
       </div>
     </div>
   </md-content>

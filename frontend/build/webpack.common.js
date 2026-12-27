@@ -1,8 +1,5 @@
 const path = require("path");
-const webpack = require("webpack");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
-const {GitRevisionPlugin} = require("git-revision-webpack-plugin");
-const gitRevisionPlugin = new GitRevisionPlugin();
 
 module.exports = {
   "entry": {
@@ -110,9 +107,6 @@ module.exports = {
       "template": path.join(__dirname, "..", "public", "client-react.html"),
       "inject": true,
       "chunks": ["client-react", "commons", "react"]
-    }),
-    new webpack.DefinePlugin({
-      "__GIT_COMMIT__": JSON.stringify(gitRevisionPlugin.commithash())
     })
   ]
 };
