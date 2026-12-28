@@ -9,7 +9,6 @@ import com.linkedpipes.etl.library.rdf.Statements;
 import com.linkedpipes.etl.rdf.rdf4j.Rdf4jSource;
 import com.linkedpipes.etl.rdf.utils.RdfUtils;
 import com.linkedpipes.etl.rdf.utils.RdfUtilsException;
-import com.linkedpipes.etl.rdf.utils.model.BackendTripleWriter;
 import com.linkedpipes.etl.unpacker.ExecutionSource;
 import com.linkedpipes.etl.unpacker.TemplateSource;
 import com.linkedpipes.etl.unpacker.UnpackerException;
@@ -175,17 +174,6 @@ public class Pipeline {
         if (repository != null) {
             repository.shutDown();
         }
-    }
-
-    /**
-     * Return writer for configuration of given component to given graph.
-     * The given graph is set as a configuration for given component.
-     * The writer write statements into the pipeline definition. The
-     * writer must be closed for changes to apply.
-     */
-    public BackendTripleWriter configurationWriter(PipelineComponent component, String graph) {
-        // TODO Save component so we know the owner.
-        return source.getTripleWriter(graph);
     }
 
     private static String getPipelineQuery() {

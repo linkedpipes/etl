@@ -14,6 +14,7 @@ import com.linkedpipes.etl.executor.pipeline.model.PipelineComponent;
 import com.linkedpipes.etl.executor.plugin.v1.PluginV1Instance;
 import com.linkedpipes.etl.executor.rdf.RdfSourceWrap;
 import com.linkedpipes.etl.executor.rdf.TripleWriterWrap;
+import com.linkedpipes.etl.rdf.rdf4j.ClosableRdf4jSource;
 import com.linkedpipes.etl.rdf.rdf4j.Rdf4jSource;
 import com.linkedpipes.etl.rdf.utils.RdfUtilsException;
 import com.linkedpipes.etl.rdf.utils.model.BackendRdfSource;
@@ -134,6 +135,11 @@ class ExecuteComponent implements ComponentExecutor {
     /**
      * Prepare configuration for this component and load the configuration
      * into the component.
+     *
+     * <p>The effective configuration contains resolved secrets, like values of
+     * environment variables. It must not be added to the pipeline, as that is
+     * stored on a disk. For this reason we keep the configuration only
+     * in memory, and discard it once it is loaded into the component.
      */
     private void configureComponent() throws ExecutorException {
         RuntimeConfiguration runtimeConfig;
@@ -144,24 +150,28 @@ class ExecuteComponent implements ComponentExecutor {
         }
 
         String resultGraph = pplComponent.getIri() + "/configuration/effective";
-        BackendTripleWriter writer = pipeline.configurationWriter(pplComponent, resultGraph);
-
-        if (runtimeConfig == null) {
-            Configuration.prepareConfiguration(resultGraph, pplComponent, null, null, writer, pipeline);
-        } else {
-            Configuration.prepareConfiguration(
-                    resultGraph,
-                    pplComponent,
-                    wrapRuntimeConfiguration(runtimeConfig),
-                    RUNTIME_CONFIGURATION_GRAPH,
-                    writer,
-                    pipeline);
-        }
-
+        ClosableRdf4jSource effectiveSource = Rdf4jSource.createInMemory();
         try {
-            instance.loadConfiguration(new RdfSourceWrap(pipeline.getSource(), resultGraph));
-        } catch (LpException ex) {
-            throw new ExecutorException("Can't load component configuration", ex);
+            BackendTripleWriter writer = effectiveSource.getTripleWriter(resultGraph);
+            if (runtimeConfig == null) {
+                Configuration.prepareConfiguration(resultGraph, pplComponent, null, null, writer, pipeline);
+            } else {
+                Configuration.prepareConfiguration(
+                        resultGraph,
+                        pplComponent,
+                        wrapRuntimeConfiguration(runtimeConfig),
+                        RUNTIME_CONFIGURATION_GRAPH,
+                        writer,
+                        pipeline);
+            }
+
+            try {
+                instance.loadConfiguration(new RdfSourceWrap(effectiveSource, resultGraph));
+            } catch (LpException ex) {
+                throw new ExecutorException("Can't load component configuration", ex);
+            }
+        } finally {
+            effectiveSource.close();
         }
     }
 
